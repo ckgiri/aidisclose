@@ -1,6 +1,11 @@
 <div align="center">
 
-<h1>aidisclose</h1>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ckgiri/aidisclose/main/docs/aidisclose-logo-dark.png">
+    <img src="https://raw.githubusercontent.com/ckgiri/aidisclose/main/docs/aidisclose-logo.png" alt="aidisclose" width="300">
+  </picture>
+</h1>
 
 <h3>Say clearly when content is AI-generated: to people, and to machines.</h3>
 
@@ -38,6 +43,11 @@ label({ locale: "zh" }).text;    // "人工智能生成"
 const marked = markImage(png);   // writes "Created using Generative AI" into the image's metadata
 isAIGenerated(marked);           // { ai: true, kind: "generated", source: "iptc", confidence: "high", … }
 ```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ckgiri/aidisclose/main/docs/aidisclose-preview-dark.png">
+  <img src="https://raw.githubusercontent.com/ckgiri/aidisclose/main/docs/aidisclose-preview.png" alt="aidisclose: labels in six languages, and isAIGenerated() results on real files">
+</picture>
 
 ## ✨ Features
 
