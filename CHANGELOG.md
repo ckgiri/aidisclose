@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- README: logo and screenshot.
+- No code changes.
+
 ## 1.0.0
 
 First release.

@@ -1,6 +1,6 @@
 {
   "name": "aidisclose",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Disclose AI-generated content: visible labels in 11 languages, machine-readable marks (IPTC image metadata and schema.org JSON-LD), and a reader that tells whether an image is AI-generated. For the EU AI Act, China, India and California labelling rules. Zero dependencies.",
   "keywords": [
     "ai",
