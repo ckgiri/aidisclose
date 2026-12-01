@@ -18,6 +18,7 @@
 </p>
 
 <p>
+  <a href="https://ckgiri.github.io/aidisclose/"><b>Try it live</b></a> ·
   <a href="#installation">Installation</a> ·
   <a href="#visible-labels">Visible labels</a> ·
   <a href="#mark-images">Mark images</a> ·
@@ -48,6 +49,8 @@ isAIGenerated(marked);           // { ai: true, kind: "generated", source: "iptc
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ckgiri/aidisclose/main/docs/aidisclose-preview-dark.png">
   <img src="https://raw.githubusercontent.com/ckgiri/aidisclose/main/docs/aidisclose-preview.png" alt="aidisclose: labels in six languages, and isAIGenerated() results on real files">
 </picture>
+
+**[Try it live →](https://ckgiri.github.io/aidisclose/)** labels in 11 languages, and check or mark your own images, right in your browser.
 
 ## ✨ Features
 

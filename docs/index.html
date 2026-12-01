@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aidisclose</title>
+<meta name="description" content="Try aidisclose in your browser: AI disclosure labels in 11 languages, mark images as AI-generated, check whether an image says it was made with AI, and see the labelling rules.">
+<meta property="og:title" content="aidisclose">
+<meta property="og:description" content="Say clearly when content is AI-generated: labels in 11 languages, IPTC image marks, C2PA-aware detection. Zero dependencies.">
+<meta property="og:image" content="https://ckgiri.github.io/aidisclose/aidisclose-social.png">
+<meta property="og:url" content="https://ckgiri.github.io/aidisclose/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314b8a6'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='url(%23g)'/%3E%3Cpath d='M14 22 a6 6 0 0 1 6-6 H35 L50 31 a3 3 0 0 1 0 4.2 L36 49.5 a3 3 0 0 1-4.2 0 L16 33.7 a6 6 0 0 1-2-4.4 Z' fill='%23fff'/%3E%3Cpath d='M36 27.5 C37.5 34.5 37.5 34.5 44.5 36 C37.5 37.5 37.5 37.5 36 44.5 C34.5 37.5 34.5 37.5 27.5 36 C34.5 34.5 34.5 34.5 36 27.5 Z' fill='%230e7490'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff; --panel: #f6f8fa; --card: #ffffff; --border: #d0d7de; --text: #1f2328; --muted: #656d76;
+    --accent: #0e7490; --accent-bg: #ecfeff; --accent-text: #ffffff; --code: #eff1f3;
+    --ok: #1a7f37; --ok-bg: #dafbe1; --warn: #9a6700; --warn-bg: #fff8c5; --bad: #cf222e;
+    --fn: #8250df; --str: #0a3069; --num: #0550ae; --key: #116329;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --panel: #161b22; --card: #0d1117; --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+      --accent: #22d3ee; --accent-bg: rgba(34,211,238,.13); --accent-text: #0d1117; --code: #161b22;
+      --ok: #3fb950; --ok-bg: rgba(63,185,80,.14); --warn: #d29922; --warn-bg: rgba(210,153,34,.15); --bad: #ff7b72;
+      --fn: #d2a8ff; --str: #a5d6ff; --num: #79c0ff; --key: #7ee787;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
+  a { color: var(--accent); }
+  header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header svg { flex: none; }
+  header h1 { font-size: 40px; margin: 0; letter-spacing: -1px; line-height: 1.1; }
+  header h1 b { color: var(--accent); }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 18px; }
+  .links { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .links a, .links code { font-size: 14px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); text-decoration: none; background: var(--panel); }
+  .links code { font-family: ui-monospace, Consolas, monospace; }
+  .links span { font-size: 14px; color: var(--muted); }
+  section { margin-top: 28px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  section > h2 { margin: 0; padding: 14px 18px; font-size: 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .step { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 14px; flex: none; }
+  .h2-right { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--muted); }
+  .body { padding: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } header h1 { font-size: 32px; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .card h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card h3 span { font-weight: 400; color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+  .row label { display: inline-flex; gap: 5px; align-items: center; color: var(--muted); }
+  input[type=text], select, textarea { font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; min-width: 0; }
+  textarea { width: 100%; resize: vertical; min-height: 64px; }
+  input.wide { flex: 1 1 160px; }
+  input[type=checkbox] { accent-color: var(--accent); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button { font: inherit; font-size: 14px; cursor: pointer; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+  button.primary:hover { filter: brightness(1.08); color: var(--accent-text); }
+  button:disabled { opacity: .5; cursor: default; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .presets button { font-size: 12.5px; color: var(--muted); border-radius: 999px; padding: 2px 9px; }
+  .presets button.on { color: var(--accent); border-color: var(--accent); background: var(--accent-bg); }
+  .out { background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font: 13px/1.55 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .out .call { color: var(--muted); }
+  .out .res { display: block; margin-top: 2px; font: 700 20px/1.35 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--accent); white-space: pre-wrap; }
+  .f { color: var(--fn); } .s { color: var(--str); } .n { color: var(--num); } .k { color: var(--key); }
+  pre { margin: 0; background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.6 ui-monospace, Consolas, monospace; }
+  .note { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
+
+  /* the label on a picture */
+  .figure { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 16 / 7; background: #1e1b4b; }
+  .figure canvas { width: 100%; height: 100%; display: block; }
+  .figure .cap { position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; }
+  .ai-disclosure { display: inline-flex; align-items: center; gap: 6px; font: 600 14px/1.2 -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; background: rgba(15, 23, 42, .78); backdrop-filter: blur(4px); padding: 6px 11px; border-radius: 999px; }
+  .ai-disclosure::before { content: "✦"; color: #67e8f9; }
+
+  /* checker */
+  .drop { display: block; border: 2px dashed var(--border); border-radius: 10px; padding: 18px; text-align: center; color: var(--muted); font-size: 14px; cursor: pointer; background: var(--card); }
+  .drop.over { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  .drop b { color: var(--text); }
+  .check { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 560px) { .check { grid-template-columns: 1fr; } }
+  .thumb { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); background: repeating-conic-gradient(var(--panel) 0 25%, var(--card) 0 50%) 0 0 / 16px 16px; }
+  .verdict { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge { font: 700 15px/1 -apple-system, "Segoe UI", sans-serif; padding: 7px 12px; border-radius: 999px; }
+  .badge.ai { color: var(--accent); background: var(--accent-bg); }
+  .badge.no { color: var(--ok); background: var(--ok-bg); }
+  .fname { font-weight: 600; overflow-wrap: anywhere; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .msg { font-size: 14px; border-radius: 8px; padding: 9px 12px; }
+  .msg.warn { color: var(--warn); background: var(--warn-bg); }
+  .msg.ok { color: var(--ok); background: var(--ok-bg); }
+  .hidden { display: none !important; }
+
+  /* rules */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs button[aria-selected=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+  .rule h3 { margin: 4px 0 2px; font-size: 20px; }
+  .rule .law { color: var(--muted); margin: 0 0 10px; font-size: 14px; }
+  .rule h4 { margin: 14px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .rule ul { margin: 0; padding-left: 20px; font-size: 15px; }
+  .rule li { margin: 3px 0; }
+  .rule code { font: 13px ui-monospace, Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  .pill { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 14px; text-align: center; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lg)"/><path d="M14 22 a6 6 0 0 1 6-6 H35 L50 31 a3 3 0 0 1 0 4.2 L36 49.5 a3 3 0 0 1-4.2 0 L16 33.7 a6 6 0 0 1-2-4.4 Z" fill="#fff"/><circle cx="22.5" cy="24.5" r="3" fill="url(#lg)"/><path d="M36 27.5 C37.5 34.5 37.5 34.5 44.5 36 C37.5 37.5 37.5 37.5 36 44.5 C34.5 37.5 34.5 37.5 27.5 36 C34.5 34.5 34.5 34.5 36 27.5 Z" fill="#0e7490"/></svg>
+    <div>
+      <h1><b>ai</b>disclose</h1>
+      <p>Say clearly when content is AI-generated: to people, and to machines. Everything runs in your browser.</p>
+    </div>
+  </header>
+  <div class="links">
+    <a href="https://github.com/ckgiri/aidisclose">GitHub</a>
+    <a href="https://www.npmjs.com/package/aidisclose">npm</a>
+    <code>npm install aidisclose</code>
+    <span id="version">aidisclose 1.0.1</span>
+  </div>
+
+  <section>
+    <h2><span class="step">1</span> A label people can see</h2>
+    <div class="body grid">
+      <div class="card">
+        <h3>label <span>visible disclosure</span></h3>
+        <div class="row">
+          <label>kind <select id="l-kind"><option>generated</option><option>edited</option><option>composite</option></select></label>
+          <label>language <select id="l-locale"></select></label>
+        </div>
+        <div class="row"><label style="flex:1">detail <input type="text" id="l-detail" class="wide" placeholder="optional, e.g. Image model X"></label></div>
+        <div class="out" id="l-out"></div>
+        <div class="out" id="l-html"></div>
+      </div>
+      <div class="card">
+        <h3>On a picture <span>the label's HTML, styled by you</span></h3>
+        <div class="figure"><canvas id="art" width="960" height="420" aria-hidden="true"></canvas><div class="cap" id="l-cap"></div></div>
+        <p class="note" style="margin:0">The label is a <code>&lt;span role="note"&gt;</code> with the right <code>lang</code> and text direction, so screen readers announce it in the right language. Style it with <code>.ai-disclosure</code>.</p>
+      </div>
+      <div class="card">
+        <h3>discloseText <span>AI-written text</span></h3>
+        <textarea id="t-val" aria-label="Text">Our summer sale starts Monday. Everything in the store is 20% off for one week.</textarea>
+        <div class="row"><label>position <select id="t-pos"><option>end</option><option>start</option></select></label></div>
+        <div class="out" id="t-out"></div>
+      </div>
+      <div class="card">
+        <h3>spokenDisclosure <span>voice and audio</span></h3>
+        <div class="out" id="s-out"></div>
+        <div class="row"><button id="s-say">▶ Say it</button><span class="muted" id="s-note"></span></div>
+        <p class="note" style="margin:0">India's rules ask for audio disclosure too. Say this at the start of AI-generated audio.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="step">2</span> Check and mark images
+      <span class="h2-right">Your files never leave your browser</span>
+    </h2>
+    <div class="body">
+      <label class="drop" id="drop" for="file">
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <b>Drop a JPEG, PNG or WebP here</b>, or click to choose one.
+      </label>
+      <div class="row" style="margin-top:12px"><span class="muted">Or try a sample:</span>
+        <div class="presets" id="samples">
+          <button data-s="marked">AI image, marked by aidisclose</button>
+          <button data-s="comfy">PNG from ComfyUI</button>
+          <button data-s="credentials">Photo with Content Credentials</button>
+          <button data-s="camera">Ordinary photo</button>
+        </div>
+      </div>
+
+      <div class="card check hidden" id="result" style="margin-top:14px">
+        <img class="thumb" id="r-img" alt="">
+        <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+          <div class="verdict"><span class="badge" id="r-badge"></span><span class="fname" id="r-name"></span><span class="muted" id="r-size"></span></div>
+          <div class="muted" id="r-why"></div>
+          <div class="out" id="r-out"></div>
+          <div class="row">
+            <label>kind <select id="m-kind"><option>generated</option><option>edited</option><option>composite</option></select></label>
+            <label class="hidden" id="m-force-l"><input type="checkbox" id="m-force"> force (breaks the credentials)</label>
+            <button class="primary" id="m-btn">Mark as AI</button>
+            <button id="m-dl" class="hidden">Download marked file</button>
+          </div>
+          <div class="msg hidden" id="m-msg"></div>
+        </div>
+      </div>
+      <p class="note"><code>isAIGenerated()</code> reads what a file says about itself: C2PA Content Credentials, the IPTC digital source type, and the metadata image generators write. A "not AI" result doesn't prove a person made it. Metadata is easy to remove, and many tools don't add any.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="step">3</span> Pages and APIs</h2>
+    <div class="body grid">
+      <div class="card">
+        <h3>jsonLdScript <span>schema.org for search engines</span></h3>
+        <div class="row">
+          <label>type <select id="j-type"><option>ImageObject</option><option>VideoObject</option><option>AudioObject</option><option>Article</option><option>CreativeWork</option></select></label>
+          <label>kind <select id="j-kind"><option>generated</option><option>edited</option><option>composite</option></select></label>
+        </div>
+        <div class="row"><label style="flex:1">generator <input type="text" id="j-gen" class="wide" value="Image model X"></label></div>
+        <div class="out" id="j-out"></div>
+      </div>
+      <div class="card">
+        <h3>apiField <span>one field for JSON APIs</span></h3>
+        <div class="row"><label style="flex:1">generator <input type="text" id="a-gen" class="wide" value="chat-model-y"></label></div>
+        <div class="out" id="a-out"></div>
+        <p class="note" style="margin:0">Client apps read <code>ai.generated</code> and show a label, whatever model or vendor made the content.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="step">4</span> The rules
+      <span class="h2-right">Summaries, not legal advice</span>
+    </h2>
+    <div class="body">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="rule card" id="rule" style="margin-top:12px"></div>
+      <p class="note">Each summary links to its sources. Rules change, and whether they apply depends on your service and where it operates. Check the official text, and ask a lawyer for your situation.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="step">5</span> Use it</h2>
+    <div class="body">
+      <pre>npm install aidisclose
+
+import { label, markImage, isAIGenerated, jsonLdScript } from "aidisclose";
+
+caption.innerHTML = label({ locale: user.lang }).html;  // visible label
+const file = markImage(png);                           // IPTC mark in the image metadata
+isAIGenerated(upload);                                 // { ai: true, source: "iptc", confidence: "high", … }
+head.insertAdjacentHTML("beforeend", jsonLdScript({ type: "ImageObject", url }));</pre>
+    </div>
+  </section>
+
+  <footer>aidisclose is open source under the MIT license · <a href="https://github.com/ckgiri/aidisclose">github.com/ckgiri/aidisclose</a> · <a href="https://github.com/sponsors/ckgiri">Sponsor</a></footer>
+</main>
+
+<script type="module">
+  import * as ad from "https://cdn.jsdelivr.net/npm/aidisclose@1.0.1/+esm";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const lit = (v) => `<span class="s">${esc(JSON.stringify(v))}</span>`;
+  const opts = (o) => {
+    const e = Object.entries(o).filter(([, v]) => v !== undefined && v !== "");
+    return e.length ? `{ ${e.map(([k, v]) => `${k}: ${lit(v)}`).join(", ")} }` : "";
+  };
+  // Pretty JSON with light colouring.
+  const json = (v) => esc(JSON.stringify(v, null, 2))
+    .replace(/"([^"\n]+)":/g, '<span class="k">"$1"</span>:')
+    .replace(/: "([^"\n]*)"/g, ': <span class="s">"$1"</span>')
+    .replace(/: (true|false|\d+)/g, ': <span class="n">$1</span>');
+
+  const NAMES = { en: "English", zh: "Chinese", hi: "Hindi", es: "Spanish", fr: "French", de: "German", pt: "Portuguese", it: "Italian", ja: "Japanese", ko: "Korean", ar: "Arabic" };
+  $("l-locale").innerHTML = ad.locales.map((l) => `<option value="${l}">${NAMES[l] ?? l}</option>`).join("");
+  const browserLang = (navigator.language || "en").slice(0, 2);
+  if (ad.locales.includes(browserLang)) $("l-locale").value = browserLang;
+
+  // ------------------------------------------------------------ 1. labels
+  function renderLabels() {
+    const o = { kind: $("l-kind").value === "generated" ? undefined : $("l-kind").value, locale: $("l-locale").value === "en" ? undefined : $("l-locale").value, detail: $("l-detail").value.trim() || undefined };
+    const l = ad.label(o);
+    $("l-out").innerHTML = `<span class="call"><span class="f">label</span>(${opts(o)}).text</span><span class="res" dir="auto">${esc(l.text)}</span>`;
+    $("l-html").innerHTML = `<span class="call">.html</span>\n${esc(l.html)}`;
+    $("l-cap").innerHTML = l.html;
+
+    const t = { position: $("t-pos").value === "end" ? undefined : "start", kind: o.kind, locale: o.locale };
+    $("t-out").innerHTML = `<span class="call"><span class="f">discloseText</span>(text${t.position || t.kind || t.locale ? ", " + opts(t) : ""})</span>\n<span dir="auto">${esc(ad.discloseText($("t-val").value, t))}</span>`;
+
+    const s = { kind: o.kind };
+    $("s-out").innerHTML = `<span class="call"><span class="f">spokenDisclosure</span>(${opts(s)})</span><span class="res">${esc(ad.spokenDisclosure(s))}</span>`;
+  }
+  ["l-kind", "l-locale", "l-detail", "t-val", "t-pos"].forEach((id) => $(id).addEventListener("input", renderLabels));
+  if (!("speechSynthesis" in window)) { $("s-say").disabled = true; $("s-note").textContent = "Your browser can't speak."; }
+  $("s-say").addEventListener("click", () => {
+    speechSynthesis.cancel();
+    speechSynthesis.speak(new SpeechSynthesisUtterance(ad.spokenDisclosure({ kind: $("l-kind").value })));
+  });
+
+  // A small generated scene, standing in for an AI image.
+  function drawArt(c) {
+    const g = c.getContext("2d"), W = c.width, H = c.height;
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#312e81"); sky.addColorStop(0.55, "#7c3aed"); sky.addColorStop(1, "#f472b6");
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    const sun = g.createRadialGradient(W * 0.68, H * 0.52, 10, W * 0.68, H * 0.52, H * 0.42);
+    sun.addColorStop(0, "#fde68a"); sun.addColorStop(0.35, "#fb923c"); sun.addColorStop(1, "rgba(251,146,60,0)");
+    g.fillStyle = sun; g.fillRect(0, 0, W, H);
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    g.fillStyle = "#fff";
+    for (let i = 0; i < 70; i++) { g.globalAlpha = 0.3 + rnd() * 0.6; g.fillRect(rnd() * W, rnd() * H * 0.45, 2, 2); }
+    g.globalAlpha = 1;
+    [["#4c1d95", 0.62, 90], ["#2e1065", 0.74, 70], ["#1e1b4b", 0.86, 55]].forEach(([col, base, amp], k) => {
+      g.fillStyle = col; g.beginPath(); g.moveTo(0, H);
+      for (let x = 0; x <= W; x += 8) g.lineTo(x, H * base - Math.abs(Math.sin(x / (120 + k * 40) + k * 2)) * amp - Math.sin(x / 37 + k) * 8);
+      g.lineTo(W, H); g.fill();
+    });
+  }
+  drawArt($("art"));
+
+  // ------------------------------------------------------------ 2. images
+  const crcTable = Array.from({ length: 256 }, (_, n) => { let x = n; for (let k = 0; k < 8; k++) x = x & 1 ? 0xedb88320 ^ (x >>> 1) : x >>> 1; return x >>> 0; });
+  // Adds a PNG tEXt chunk after the header, the way ComfyUI stores its workflow.
+  function withPngText(png, key, value) {
+    const t = new TextEncoder().encode(`tEXt${key}\0${value}`);
+    let c = 0xffffffff; for (const x of t) c = crcTable[(c ^ x) & 255] ^ (c >>> 8);
+    const chunk = new Uint8Array(t.length + 8), v = new DataView(chunk.buffer);
+    v.setUint32(0, t.length - 4); chunk.set(t, 4); v.setUint32(t.length + 4, (c ^ 0xffffffff) >>> 0);
+    const out = new Uint8Array(png.length + chunk.length);
+    out.set(png.subarray(0, 33)); out.set(chunk, 33); out.set(png.subarray(33), 33 + chunk.length);
+    return out;
+  }
+  const canvasBytes = (type) => new Promise((res) => {
+    const c = document.createElement("canvas"); c.width = 480; c.height = 480;
+    if (type === "image/png") drawArt(Object.assign(c, { width: 640, height: 480 }));
+    else {
+      const g = c.getContext("2d");
+      const s = g.createLinearGradient(0, 0, 0, 480); s.addColorStop(0, "#7dd3fc"); s.addColorStop(1, "#e0f2fe");
+      g.fillStyle = s; g.fillRect(0, 0, 480, 480);
+      g.fillStyle = "#65a30d"; g.fillRect(0, 330, 480, 150);
+      g.fillStyle = "#78350f"; g.fillRect(226, 210, 28, 130);
+      g.fillStyle = "#15803d"; g.beginPath(); g.arc(240, 190, 80, 0, 7); g.fill();
+    }
+    c.toBlob(async (b) => res(new Uint8Array(await b.arrayBuffer())), type, 0.9);
+  });
+
+  const SAMPLES = {
+    marked: async () => ["hero.png", ad.markImage(await canvasBytes("image/png"))],
+    comfy: async () => ["comfy.png", withPngText(await canvasBytes("image/png"), "workflow", '{"nodes":[]}')],
+    credentials: async () => ["credentials.jpg", new Uint8Array(await (await fetch("samples/credentials.jpg")).arrayBuffer())],
+    camera: async () => ["camera.jpg", await canvasBytes("image/jpeg")],
+  };
+  const TYPES = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+  let current = null, marked = null, url = null;
+
+  const kb = (n) => (n < 1024 ? `${n} bytes` : `${(n / 1024).toFixed(1)} KB`);
+  function why(d) {
+    if (d.source === "c2pa") return "Its Content Credentials (C2PA) say it was made with generative AI.";
+    if (d.source === "iptc") return `Its metadata carries the IPTC digital source type <code>${esc(d.digitalSourceType)}</code>.`;
+    if (d.source === "generator") return `It carries the metadata ${esc(d.tool)} writes into PNG files. Strong evidence, but not a formal mark.`;
+    if (d.contentCredentials) return `It has Content Credentials, but they don't name a generative AI source${d.digitalSourceType ? ` (they say <code>${esc(d.digitalSourceType)}</code>, which IPTC defines as made without training data)` : ""}.`;
+    if (d.digitalSourceType) return `Its metadata says <code>${esc(d.digitalSourceType)}</code>, which isn't generative AI.`;
+    return d.format ? "No AI mark found in its metadata." : "This isn't a JPEG, PNG or WebP file.";
+  }
+
+  function show(name, bytes, note) {
+    current = { name, bytes };
+    const d = ad.isAIGenerated(bytes);
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([bytes], { type: TYPES[d.format] || "application/octet-stream" }));
+    $("r-img").src = url; $("r-img").alt = name;
+    $("r-badge").className = "badge " + (d.ai ? "ai" : "no");
+    $("r-badge").textContent = d.ai ? `✦ AI · ${d.confidence}` : "not AI";
+    $("r-name").textContent = name; $("r-size").textContent = kb(bytes.length);
+    $("r-why").innerHTML = why(d);
+    $("r-out").innerHTML = `<span class="call"><span class="f">isAIGenerated</span>(file)</span>\n${json(d)}`;
+    $("m-force-l").classList.toggle("hidden", !d.contentCredentials);
+    $("m-force").checked = false;
+    $("m-btn").disabled = !d.format;
+    $("m-dl").classList.add("hidden");
+    $("m-msg").className = "msg hidden";
+    if (note) { $("m-msg").className = "msg ok"; $("m-msg").innerHTML = note; }
+    $("result").classList.remove("hidden");
+  }
+
+  $("m-btn").addEventListener("click", () => {
+    const kind = $("m-kind").value;
+    try {
+      const before = current.bytes.length;
+      const out = ad.markImage(current.bytes, { kind, force: $("m-force").checked || undefined });
+      const name = current.name.replace(/(\.\w+)?$/, (e) => "-ai" + (e || ""));
+      marked = { name, bytes: out };
+      show(name, out, `Marked with <code>markImage(file${kind === "generated" ? "" : `, { kind: "${kind}" }`})</code>: ${kb(out.length - before)} of metadata added, pixels unchanged. Checked again above.`);
+      $("m-dl").classList.remove("hidden");
+    } catch (e) {
+      $("m-msg").className = "msg warn"; $("m-msg").textContent = e.message;
+    }
+  });
+  $("m-dl").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([marked.bytes]));
+    a.download = marked.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  const loadFile = async (f) => { if (f) { setSample(null); show(f.name, new Uint8Array(await f.arrayBuffer())); } };
+  $("file").addEventListener("change", (e) => loadFile(e.target.files[0]));
+  const drop = $("drop");
+  ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
+
+  const setSample = (s) => document.querySelectorAll("#samples button").forEach((b) => b.classList.toggle("on", b.dataset.s === s));
+  $("samples").addEventListener("click", async (e) => {
+    const s = e.target.dataset?.s; if (!s) return;
+    setSample(s);
+    try { const [name, bytes] = await SAMPLES[s](); show(name, bytes); }
+    catch (err) { $("result").classList.remove("hidden"); $("m-msg").className = "msg warn"; $("m-msg").textContent = "Couldn't load the sample: " + err.message; }
+  });
+
+  // ------------------------------------------------------------ 3. pages and APIs
+  function renderMarkup() {
+    const j = { type: $("j-type").value, kind: $("j-kind").value === "generated" ? undefined : $("j-kind").value, generator: $("j-gen").value.trim() || undefined };
+    const script = ad.jsonLdScript(j);
+    const body = script.replace(/^<script[^>]*>|<\/script>$/g, "");
+    $("j-out").innerHTML = `<span class="call"><span class="f">jsonLdScript</span>(${opts(j)})</span>\n${esc('<script type="application/ld+json">')}\n${json(JSON.parse(body))}\n${esc("<\/script>")}`;
+    const a = { generator: $("a-gen").value.trim() || undefined };
+    $("a-out").innerHTML = `<span class="call">{ text: reply, ai: <span class="f">apiField</span>(${opts(a)}) }</span>\n${json({ ai: ad.apiField(a) })}`;
+  }
+  ["j-type", "j-kind", "j-gen", "a-gen"].forEach((id) => $(id).addEventListener("input", renderMarkup));
+
+  // ------------------------------------------------------------ 4. rules
+  const all = ad.rules();
+  const date = (s) => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const code = (s) => esc(s).replace(/([a-zA-Z]+\([^)]*\))/g, "<code>$1</code>");
+  function showRule(r) {
+    document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.r === r.region)));
+    const inForce = new Date(r.since) <= new Date();
+    $("rule").innerHTML = `<div class="row"><span class="pill">${inForce ? "In force since" : "Applies from"} ${date(r.since)}</span><span class="muted">checked ${esc(r.checked)}</span></div>
+      <h3>${esc(r.name)}</h3><p class="law">${esc(r.law)}</p>
+      <h4>Applies to</h4><ul>${r.appliesTo.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h4>What it asks for</h4><ul>${r.requires.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h4>Where aidisclose helps</h4><ul>${r.aidisclose.map((x) => `<li>${code(x)}</li>`).join("")}</ul>
+      <h4>Sources</h4><ul>${r.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join("")}</ul>`;
+  }
+  $("tabs").innerHTML = all.map((r) => `<button role="tab" data-r="${r.region}">${esc(r.name)}</button>`).join("");
+  $("tabs").addEventListener("click", (e) => { const r = all.find((x) => x.region === e.target.dataset?.r); if (r) showRule(r); });
+  showRule(all[0]);
+
+  renderLabels();
+  renderMarkup();
+</script>
+</body>
+</html>
